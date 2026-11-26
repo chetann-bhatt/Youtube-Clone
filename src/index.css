@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --yt-bg: #0f0f0f;
+    --yt-header: #0f0f0f;
+    --yt-sidebar: #0f0f0f;
+    --yt-card: #181818;
+    --yt-chip: #272727;
+    --yt-chip-hover: #3f3f3f;
+    --yt-chip-active: #ffffff;
+    --yt-text-primary: #f1f1f1;
+    --yt-text-secondary: #aaaaaa;
+    --yt-border: #272727;
+    --yt-hover: #222222;
+  }
+
+  .light {
+    --yt-bg: #ffffff;
+    --yt-header: #ffffff;
+    --yt-sidebar: #ffffff;
+    --yt-card: #f9f9f9;
+    --yt-chip: #f2f2f2;
+    --yt-chip-hover: #e5e5e5;
+    --yt-chip-active: #0f0f0f;
+    --yt-text-primary: #0f0f0f;
+    --yt-text-secondary: #606060;
+    --yt-border: #e5e5e5;
+    --yt-hover: #f2f2f2;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--yt-bg);
+    color: var(--yt-text-primary);
+    font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Custom scrollbar matching YouTube */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #555555;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #777777;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
