@@ -75,4 +75,6 @@ export type ViewMode =
   | 'trending' 
   | 'music' 
   | 'gaming'
+  | 'news'
+  | 'sports'
   | 'my-videos';

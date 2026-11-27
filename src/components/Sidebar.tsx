@@ -38,6 +38,12 @@ export const Sidebar: React.FC = () => {
     goToChannel,
     subscribedChannelIds,
     userVideos,
+    selectedCategory,
+    setSelectedCategory,
+    setSettingsModalOpen,
+    setReportModalOpen,
+    setHelpModalOpen,
+    setInfoModalData,
   } = useYouTube();
 
   // On watch page, sidebar is normally collapsed into mini rail or drawer
@@ -65,8 +71,8 @@ export const Sidebar: React.FC = () => {
     { id: 'trending', label: 'Trending', icon: Flame, view: 'trending' as ViewMode },
     { id: 'music', label: 'Music', icon: Music2, view: 'music' as ViewMode },
     { id: 'gaming', label: 'Gaming', icon: Gamepad2, view: 'gaming' as ViewMode },
-    { id: 'news', label: 'News', icon: Newspaper, view: 'home' as ViewMode },
-    { id: 'sports', label: 'Sports', icon: Trophy, view: 'home' as ViewMode },
+    { id: 'news', label: 'News', icon: Newspaper, view: 'news' as ViewMode },
+    { id: 'sports', label: 'Sports', icon: Trophy, view: 'sports' as ViewMode },
   ];
 
   const subscribedChannels = subscribedChannelIds
@@ -273,13 +279,13 @@ export const Sidebar: React.FC = () => {
                   goToView(item.view);
                   if (window.innerWidth < 768) setSidebarOpen(false);
                 }}
-                className={`w-full flex items-center gap-5 px-3 py-2 rounded-xl text-sm hover:bg-zinc-800/80 light:hover:bg-zinc-100 transition-colors ${
+                className={`w-full flex items-center gap-5 px-3 py-2.5 rounded-xl text-sm transition-all ${
                   isActive
-                    ? 'bg-zinc-800 light:bg-zinc-100 font-semibold text-white light:text-black'
-                    : 'text-zinc-300 light:text-zinc-700'
+                    ? 'bg-zinc-800 light:bg-zinc-200 font-bold text-white light:text-black ring-1 ring-zinc-700/60 light:ring-zinc-300'
+                    : 'text-zinc-300 light:text-zinc-700 hover:bg-zinc-800/80 light:hover:bg-zinc-100'
                 }`}
               >
-                <Icon className="w-5 h-5 text-zinc-400 flex-shrink-0" />
+                <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-red-500 animate-pulse' : 'text-zinc-400'}`} />
                 <span className="truncate">{item.label}</span>
               </button>
             );
@@ -288,24 +294,128 @@ export const Sidebar: React.FC = () => {
           <hr className="my-3 border-zinc-800 light:border-zinc-200" />
 
           {/* Settings & Info */}
-          <button className="w-full flex items-center gap-5 px-3 py-2 rounded-xl text-sm text-zinc-300 light:text-zinc-700 hover:bg-zinc-800/80 light:hover:bg-zinc-100 transition-colors">
+          <button
+            onClick={() => {
+              setSettingsModalOpen(true);
+              if (window.innerWidth < 768) setSidebarOpen(false);
+            }}
+            className="w-full flex items-center gap-5 px-3 py-2 rounded-xl text-sm text-zinc-300 light:text-zinc-700 hover:bg-zinc-800/80 light:hover:bg-zinc-100 transition-colors"
+          >
             <Settings className="w-5 h-5 text-zinc-400 flex-shrink-0" />
             <span>Settings</span>
           </button>
-          <button className="w-full flex items-center gap-5 px-3 py-2 rounded-xl text-sm text-zinc-300 light:text-zinc-700 hover:bg-zinc-800/80 light:hover:bg-zinc-100 transition-colors">
+
+          <button
+            onClick={() => {
+              setReportModalOpen(true);
+              if (window.innerWidth < 768) setSidebarOpen(false);
+            }}
+            className="w-full flex items-center gap-5 px-3 py-2 rounded-xl text-sm text-zinc-300 light:text-zinc-700 hover:bg-zinc-800/80 light:hover:bg-zinc-100 transition-colors"
+          >
             <ShieldAlert className="w-5 h-5 text-zinc-400 flex-shrink-0" />
             <span>Report history</span>
           </button>
-          <button className="w-full flex items-center gap-5 px-3 py-2 rounded-xl text-sm text-zinc-300 light:text-zinc-700 hover:bg-zinc-800/80 light:hover:bg-zinc-100 transition-colors">
+
+          <button
+            onClick={() => {
+              setHelpModalOpen(true);
+              if (window.innerWidth < 768) setSidebarOpen(false);
+            }}
+            className="w-full flex items-center gap-5 px-3 py-2 rounded-xl text-sm text-zinc-300 light:text-zinc-700 hover:bg-zinc-800/80 light:hover:bg-zinc-100 transition-colors"
+          >
             <HelpCircle className="w-5 h-5 text-zinc-400 flex-shrink-0" />
             <span>Help</span>
           </button>
 
           {/* Footer disclaimer */}
-          <div className="px-3 pt-4 pb-6 text-[11px] text-zinc-500 leading-tight space-y-2">
-            <p>About Press Copyright Contact us Creators Advertise Developers</p>
-            <p>Terms Privacy Policy & Safety How YouTube works Test new features</p>
-            <p className="pt-2 text-zinc-600">© 2026 YouTube Clone LLC</p>
+          <div className="px-3 pt-4 pb-6 text-[11px] text-zinc-500 light:text-zinc-400 leading-tight space-y-2">
+            <div className="flex flex-wrap gap-x-2 gap-y-1">
+              <button
+                onClick={() =>
+                  setInfoModalData({
+                    title: 'About YouTube Clone',
+                    content:
+                      'Welcome to this high-performance YouTube Clone platform powered by React 19, Vite, Tailwind CSS v4, and Google Gemini AI Copilot.\n\nCreated with modern video playback, Cloudinary uploads, AI-assisted video intelligence, multi-language studio generation, and responsive dark/light themes.',
+                  })
+                }
+                className="hover:underline text-left"
+              >
+                About
+              </button>
+              <button
+                onClick={() =>
+                  setInfoModalData({
+                    title: 'Press & Media',
+                    content:
+                      'YouTube Clone is an innovative video streaming architecture featuring deep AI Copilot integration for automatic video summarization, timestamps, and interactive Q&A.',
+                  })
+                }
+                className="hover:underline text-left"
+              >
+                Press
+              </button>
+              <button
+                onClick={() =>
+                  setInfoModalData({
+                    title: 'Copyright & DMCA',
+                    content:
+                      'All media and trademarks belong to their respective copyright holders. Videos streamed via YouTube Data API v3 and Cloudinary.',
+                  })
+                }
+                className="hover:underline text-left"
+              >
+                Copyright
+              </button>
+              <button
+                onClick={() =>
+                  setInfoModalData({
+                    title: 'Contact Us',
+                    content:
+                      'Contact the administrator:\nName: Chetan Bhatt\nEmail: chetan_bhatt_01@gmail.com\n\nFor support and technical inquiries, reach out through the in-app Help & Feedback dialog.',
+                  })
+                }
+                className="hover:underline text-left"
+              >
+                Contact us
+              </button>
+              <button
+                onClick={() =>
+                  setInfoModalData({
+                    title: 'Creators & Developers',
+                    content:
+                      'Features for creators:\n• AI Magic Title & Description Studio\n• Multi-language Hinglish, Hindi, and English options\n• Cloudinary direct upload & automatic duration detection\n• Google Gemini API Copilot interaction',
+                  })
+                }
+                className="hover:underline text-left"
+              >
+                Creators
+              </button>
+              <button
+                onClick={() =>
+                  setInfoModalData({
+                    title: 'Terms of Service',
+                    content:
+                      'By using YouTube Clone, you agree to respect community guidelines, avoid uploading harmful content, and enjoy seamless multimedia entertainment.',
+                  })
+                }
+                className="hover:underline text-left"
+              >
+                Terms
+              </button>
+              <button
+                onClick={() =>
+                  setInfoModalData({
+                    title: 'Privacy Policy',
+                    content:
+                      'Your privacy is strictly safeguarded. Video watch history, liked videos, and preferences are stored locally in your browser and your authenticated session.',
+                  })
+                }
+                className="hover:underline text-left"
+              >
+                Privacy
+              </button>
+            </div>
+            <p className="pt-2 text-zinc-600 light:text-zinc-500 font-medium">© 2026 YouTube Clone LLC • Chetan Bhatt</p>
           </div>
         </div>
       </aside>

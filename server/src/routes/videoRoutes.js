@@ -97,6 +97,8 @@ router.post('/upload', upload.fields([{ name: 'video', maxCount: 1 }, { name: 't
     let parsedYoutubeId = youtubeId || '';
 
     // Check if user uploaded a real video file
+    let detectedDuration = duration || '';
+
     if (req.files && req.files['video'] && req.files['video'][0]) {
       const videoFile = req.files['video'][0];
       console.log(`Uploading video "${videoFile.originalname}" to Cloudinary (${(videoFile.size / 1024 / 1024).toFixed(2)} MB)...`);
@@ -106,6 +108,15 @@ router.post('/upload', upload.fields([{ name: 'video', maxCount: 1 }, { name: 't
         finalVideoUrl = uploadResult.secure_url;
         console.log(`✅ Cloudinary upload success: ${finalVideoUrl}`);
         
+        // Extract real video duration from Cloudinary metadata if available
+        if (uploadResult && uploadResult.duration) {
+          const totalSecs = Math.round(uploadResult.duration);
+          const mins = Math.floor(totalSecs / 60);
+          const remSecs = totalSecs % 60;
+          detectedDuration = `${mins}:${String(remSecs).padStart(2, '0')}`;
+          console.log(`⏱️ Cloudinary detected exact duration: ${detectedDuration} (${uploadResult.duration}s)`);
+        }
+
         if (!finalThumbnailUrl && uploadResult.thumbnail_url) {
           finalThumbnailUrl = uploadResult.thumbnail_url;
           console.log(`🖼️ Thumbnail generated: ${finalThumbnailUrl}`);
@@ -141,7 +152,7 @@ router.post('/upload', upload.fields([{ name: 'video', maxCount: 1 }, { name: 't
       videoUrl: finalVideoUrl,
       youtubeId: parsedYoutubeId,
       thumbnailUrl: finalThumbnailUrl,
-      duration: duration || '3:30',
+      duration: detectedDuration || duration || '0:30',
       category: category || 'General',
       views: 1,
       likes: 1,

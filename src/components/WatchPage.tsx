@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Bell,
   CheckCircle,
@@ -14,10 +14,12 @@ import {
   MessageSquare,
   ListPlus,
   Send,
+  Sparkles,
 } from 'lucide-react';
 import { useYouTube } from '../context/YouTubeContext';
 import { VideoCard } from './VideoCard';
 import { formatLikes, formatViews } from '../utils/formatters';
+import { AIVideoCopilot } from './AIVideoCopilot';
 
 export const WatchPage: React.FC = () => {
   const {
@@ -46,6 +48,53 @@ export const WatchPage: React.FC = () => {
   const [replyInputMap, setReplyInputMap] = useState<Record<string, string>>({});
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const [startSeconds, setStartSeconds] = useState<number | null>(null);
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  // Reset seek timestamp when active video changes
+  useEffect(() => {
+    setStartSeconds(null);
+  }, [activeVideo?.id]);
+
+  const handleSeek = (seconds: number) => {
+    // 1. If HTML5 video (uploaded / Cloudinary)
+    if (videoRef.current) {
+      videoRef.current.currentTime = seconds;
+      videoRef.current.play().catch(() => {});
+    }
+
+    // 2. If YouTube iframe video
+    if (iframeRef.current && iframeRef.current.contentWindow) {
+      try {
+        iframeRef.current.contentWindow.postMessage(
+          JSON.stringify({
+            event: 'command',
+            func: 'seekTo',
+            args: [seconds, true],
+          }),
+          '*'
+        );
+        iframeRef.current.contentWindow.postMessage(
+          JSON.stringify({
+            event: 'command',
+            func: 'playVideo',
+            args: [],
+          }),
+          '*'
+        );
+      } catch (err) {
+        console.warn('Iframe postMessage failed:', err);
+      }
+    }
+
+    // Force iframe reload at exact start second if cross-origin postMessage is restricted
+    setStartSeconds(seconds);
+
+    // Smooth scroll up to player so user can see the jumped video
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   if (!activeVideo) {
     return (
@@ -96,7 +145,7 @@ export const WatchPage: React.FC = () => {
   const recommendedVideos = allVideos.filter(v => v.id !== activeVideo.id);
 
   return (
-    <div className={`w-full max-w-[1750px] mx-auto p-3 md:p-6 text-zinc-100 ${theaterMode ? 'px-0' : ''}`}>
+    <div className={`w-full max-w-[1750px] mx-auto p-2 sm:p-4 md:p-6 text-zinc-100 pb-20 md:pb-6 ${theaterMode ? 'px-0' : ''}`}>
       {/* Download Alert Toast */}
       {downloadSuccess && (
         <div className="fixed bottom-6 right-6 z-50 bg-green-600 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 animate-bounce">
@@ -118,6 +167,7 @@ export const WatchPage: React.FC = () => {
             {/* If video has a direct URL (Cloudinary upload or local blob), use HTML5 player */}
             {activeVideo.videoUrl ? (
               <video
+                ref={videoRef}
                 src={activeVideo.videoUrl}
                 controls
                 autoPlay
@@ -127,7 +177,7 @@ export const WatchPage: React.FC = () => {
                   const target = e.currentTarget;
                   if (activeVideo.youtubeId && activeVideo.youtubeId.length === 11) {
                     const iframe = document.createElement('iframe');
-                    iframe.src = `https://www.youtube-nocookie.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0&modestbranding=1`;
+                    iframe.src = `https://www.youtube-nocookie.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1${startSeconds !== null ? `&start=${startSeconds}` : ''}`;
                     iframe.className = 'w-full h-full border-0';
                     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
                     iframe.allowFullscreen = true;
@@ -137,7 +187,9 @@ export const WatchPage: React.FC = () => {
               />
             ) : (
               <iframe
-                src={`https://www.youtube-nocookie.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0&modestbranding=1`}
+                ref={iframeRef}
+                key={`${activeVideo.youtubeId}_${startSeconds ?? 0}`}
+                src={`https://www.youtube-nocookie.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1${startSeconds !== null ? `&start=${startSeconds}` : ''}`}
                 title={activeVideo.title}
                 className="w-full h-full border-0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -262,7 +314,24 @@ export const WatchPage: React.FC = () => {
                   <Bookmark className={`w-4 h-4 ${isWatchLater ? 'fill-current' : ''}`} />
                   <span className="hidden sm:inline">Save</span>
                 </button>
+                {/* AI Copilot Quick Button */}
+                <button
+                  onClick={() => {
+                    const el = document.getElementById('ai-copilot-section');
+                    el?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-rose-600 hover:from-indigo-500 hover:to-rose-500 text-white text-sm font-semibold transition-all shadow-md shadow-indigo-600/25"
+                  title="Open Gemini AI Video Insights"
+                >
+                  <Sparkles className="w-4 h-4 animate-spin text-amber-300" />
+                  <span>AI Copilot</span>
+                </button>
               </div>
+            </div>
+
+            {/* AI Video Copilot Interactive Intelligence Section */}
+            <div id="ai-copilot-section" className="mt-4">
+              <AIVideoCopilot video={activeVideo} onSeek={handleSeek} />
             </div>
 
             {/* Expandable Description Box */}

@@ -542,8 +542,11 @@ export const NOTIFICATIONS: NotificationItem[] = [
 
 export const CATEGORIES = [
   'All',
-  'Gaming',
+  'Trending',
   'Music',
+  'Gaming',
+  'News',
+  'Sports',
   'React',
   'JavaScript',
   'Gadgets',

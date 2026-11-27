@@ -8,15 +8,81 @@ import { Upload, Trash2 } from 'lucide-react';
 export const HomeFeed: React.FC = () => {
   const { allVideos, userVideos, selectedCategory, isLiveYouTube, setUploadModalOpen } = useYouTube();
 
-  // If live YouTube is enabled, liveVideos are already dynamically fetched for the selected category
-  const filteredVideos =
-    isLiveYouTube || selectedCategory === 'All'
-      ? allVideos
-      : allVideos.filter(
-          v =>
-            v.category.toLowerCase() === selectedCategory.toLowerCase() ||
-            v.tags.some(t => t.toLowerCase() === selectedCategory.toLowerCase())
+  // Filter and sort feed videos according to selectedCategory (Trending, Music, Gaming, News, Sports, etc.)
+  const filteredVideos = React.useMemo(() => {
+    if (!selectedCategory || selectedCategory === 'All') {
+      return allVideos;
+    }
+
+    const cat = selectedCategory.toLowerCase();
+
+    // 1. Trending: Sort by view count descending
+    if (cat === 'trending') {
+      return [...allVideos].sort((a, b) => b.views - a.views);
+    }
+
+    // 2. Category / Topic Match
+    const matches = allVideos.filter(v => {
+      // Direct category string match
+      if (v.category.toLowerCase() === cat) return true;
+      // Tag match
+      if (v.tags?.some(t => t.toLowerCase().includes(cat))) return true;
+
+      // Smart semantic keyword matches
+      const t = v.title.toLowerCase();
+      const d = v.description.toLowerCase();
+
+      if (cat === 'music') {
+        return (
+          t.includes('song') ||
+          t.includes('music') ||
+          t.includes('audio') ||
+          t.includes('track') ||
+          t.includes('arijit') ||
+          t.includes('dance') ||
+          t.includes('king') ||
+          v.category.toLowerCase().includes('music')
         );
+      }
+      if (cat === 'gaming') {
+        return (
+          t.includes('game') ||
+          t.includes('gaming') ||
+          t.includes('pmgc') ||
+          t.includes('pubg') ||
+          t.includes('bgmi') ||
+          t.includes('snax') ||
+          t.includes('clutch') ||
+          v.category.toLowerCase().includes('gaming')
+        );
+      }
+      if (cat === 'news') {
+        return (
+          t.includes('news') ||
+          t.includes('today') ||
+          t.includes('update') ||
+          t.includes('report') ||
+          v.category.toLowerCase().includes('news')
+        );
+      }
+      if (cat === 'sports') {
+        return (
+          t.includes('sport') ||
+          t.includes('match') ||
+          t.includes('tournament') ||
+          t.includes('championship') ||
+          t.includes('cup') ||
+          t.includes('cricket') ||
+          t.includes('football') ||
+          v.category.toLowerCase().includes('sport')
+        );
+      }
+
+      return t.includes(cat) || d.includes(cat);
+    });
+
+    return matches.length > 0 ? matches : allVideos;
+  }, [allVideos, selectedCategory]);
 
   // Separate user uploads from the main feed videos (avoid showing them twice)
   const userUploadIds = new Set(userVideos.map(v => v.id));
@@ -29,7 +95,7 @@ export const HomeFeed: React.FC = () => {
     <div className="w-full">
       <CategoryChips />
 
-      <div className="p-4 sm:p-6 max-w-[2200px] mx-auto">
+      <div className="p-3 sm:p-5 md:p-6 max-w-[2200px] mx-auto">
 
         {/* ===== YOUR UPLOADS SHELF ===== */}
         {userVideos.length > 0 && (

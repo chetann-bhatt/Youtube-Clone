@@ -35,6 +35,14 @@ interface YouTubeContextType {
   setShareTargetVideo: (video: Video | null) => void;
   voiceSearchOpen: boolean;
   setVoiceSearchOpen: (open: boolean) => void;
+  settingsModalOpen: boolean;
+  setSettingsModalOpen: (open: boolean) => void;
+  reportModalOpen: boolean;
+  setReportModalOpen: (open: boolean) => void;
+  helpModalOpen: boolean;
+  setHelpModalOpen: (open: boolean) => void;
+  infoModalData: { title: string; content: string } | null;
+  setInfoModalData: (data: { title: string; content: string } | null) => void;
 
   // YouTube API
   youtubeApiKey: string;
@@ -77,10 +85,17 @@ export const YouTubeProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     localStorage.setItem('yt_theme', theme);
     const root = document.documentElement;
+    const body = document.body;
     if (theme === 'light') {
       root.classList.add('light');
+      root.classList.remove('dark');
+      body?.classList.add('light');
+      body?.classList.remove('dark');
     } else {
       root.classList.remove('light');
+      root.classList.add('dark');
+      body?.classList.remove('light');
+      body?.classList.add('dark');
     }
   }, [theme]);
 
@@ -103,6 +118,10 @@ export const YouTubeProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [shareTargetVideo, setShareTargetVideo] = useState<Video | null>(null);
   const [voiceSearchOpen, setVoiceSearchOpen] = useState<boolean>(false);
   const [youtubeApiKeyModalOpen, setYoutubeApiKeyModalOpen] = useState<boolean>(false);
+  const [settingsModalOpen, setSettingsModalOpen] = useState<boolean>(false);
+  const [reportModalOpen, setReportModalOpen] = useState<boolean>(false);
+  const [helpModalOpen, setHelpModalOpen] = useState<boolean>(false);
+  const [infoModalData, setInfoModalData] = useState<{ title: string; content: string } | null>(null);
 
   // Permanent automatic YouTube Data API Key
   const [youtubeApiKey, setYoutubeApiKeyState] = useState<string>(() => {
@@ -276,6 +295,16 @@ export const YouTubeProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setCurrentView(view);
     if (view === 'home') {
       setSelectedCategory('All');
+    } else if (view === 'trending') {
+      setSelectedCategory('Trending');
+    } else if (view === 'music') {
+      setSelectedCategory('Music');
+    } else if (view === 'gaming') {
+      setSelectedCategory('Gaming');
+    } else if (view === 'news') {
+      setSelectedCategory('News');
+    } else if (view === 'sports') {
+      setSelectedCategory('Sports');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -349,7 +378,7 @@ export const YouTubeProvider: React.FC<{ children: React.ReactNode }> = ({ child
       },
       views: 1,
       timestamp: 'Just now',
-      duration: videoData.duration || '4:15',
+      duration: videoData.duration || '0:30',
       category: videoData.category || 'General',
       tags: videoData.tags || ['Custom', 'Upload'],
       likes: 1,
@@ -434,6 +463,14 @@ export const YouTubeProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setShareTargetVideo,
         voiceSearchOpen,
         setVoiceSearchOpen,
+        settingsModalOpen,
+        setSettingsModalOpen,
+        reportModalOpen,
+        setReportModalOpen,
+        helpModalOpen,
+        setHelpModalOpen,
+        infoModalData,
+        setInfoModalData,
         youtubeApiKey,
         setYoutubeApiKey,
         youtubeApiKeyModalOpen,
