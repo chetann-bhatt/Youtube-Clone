@@ -95,7 +95,7 @@ export const HomeFeed: React.FC = () => {
     <div className="w-full">
       <CategoryChips />
 
-      <div className="p-3 sm:p-5 md:p-6 max-w-[2200px] mx-auto">
+      <div className="pt-4 sm:pt-6 pb-8 px-3 sm:px-5 md:px-6 max-w-[2200px] mx-auto">
 
         {/* ===== YOUR UPLOADS SHELF ===== */}
         {userVideos.length > 0 && (
